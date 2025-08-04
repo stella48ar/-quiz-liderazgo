@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Estilos de Liderazgo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-gentle': 'bounce 2s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full">
+            <div id="app" class="transition-all duration-500 transform scale-100 opacity-100">
+                <!-- Pantalla de Bienvenida -->
+                <div id="welcome-screen" class="text-center space-y-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 blur-3xl bg-gradient-to-r from-pink-500 to-violet-600 opacity-30 rounded-full"></div>
+                        <h1 class="relative text-6xl font-bold text-white mb-4 tracking-tight">
+                            Descubre Tu
+                            <span class="block gradient-text">
+                                Estilo de Liderazgo
+                            </span>
+                        </h1>
+                    </div>
+                    
+                    <p class="text-xl text-gray-200 max-w-md mx-auto leading-relaxed">
+                        Identifica tu estilo natural de liderazgo y potencia tus habilidades directivas
+                    </p>
+                    
+                    <button onclick="startQuiz()" class="group relative inline-flex items-center gap-3 glassmorphism text-white px-8 py-4 rounded-full font-semibold text-lg transition-all duration-300 hover:bg-white/20 hover:scale-105 hover:shadow-2xl shadow-lg">
+                        <span>Comenzar Evaluación</span>
+                        <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Pantalla del Quiz -->
+                <div id="quiz-screen" class="space-y-8 hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <div id="progress-bar" class="flex gap-2">
+                            <!-- Progress bars will be generated here -->
+                        </div>
+                        <span id="progress-text" class="text-white/60 text-sm font-medium">1 de 8</span>
+                    </div>
+
+                    <div class="glassmorphism rounded-3xl p-8 shadow-2xl">
+                        <h2 id="question-text" class="text-2xl font-bold text-white mb-8 leading-relaxed">
+                            <!-- Question will be inserted here -->
+                        </h2>
+                        
+                        <div id="options-container" class="space-y-3">
+                            <!-- Options will be generated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pantalla de Resultados -->
+                <div id="result-screen" class="space-y-8 hidden">
+                    <div class="text-center">
+                        <div id="result-icon" class="inline-flex p-6 rounded-full text-white mb-6 shadow-2xl">
+                            <!-- Icon will be inserted here -->
+                        </div>
+                        
+                        <h2 id="result-title" class="text-5xl font-bold text-white mb-4">
+                            <!-- Result title will be inserted here -->
+                        </h2>
+                        
+                        <p id="result-description" class="text-xl text-gray-200 max-w-lg mx-auto leading-relaxed mb-8">
+                            <!-- Result description will be inserted here -->
+                        </p>
+                    </div>
+
+                    <div class="glassmorphism rounded-3xl p-8 shadow-2xl space-y-6">
+                        <div>
+                            <h3 class="text-2xl font-semibold text-white mb-4">Tus Fortalezas</h3>
+                            <div id="strengths-container" class="grid grid-cols-2 gap-3">
+                                <!-- Strengths will be generated here -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-2xl font-semibold text-white mb-4">Consejos de Desarrollo</h3>
+                            <p id="growth-advice" class="text-gray-200 leading-relaxed">
+                                <!-- Growth advice will be inserted here -->
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button onclick="restart()" class="group relative inline-flex items-center gap-3 glassmorphism text-white px-8 py-4 rounded-full font-semibold text-lg transition-all duration-300 hover:bg-white/20 hover:scale-105 hover:shadow-2xl shadow-lg">
+                            <span>Realizar Quiz Nuevamente</span>
+                            <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let answers = [];
+        let isAnimating = false;
+
+        const questions = [
+            {
+                text: "¿Cómo prefieres tomar decisiones importantes en tu equipo?",
+                options: [
+                    { text: "Consulto con todo el equipo y buscamos consenso", score: { democratico: 3, transformacional: 2, autoritario: 0, laissez_faire: 1 } },
+                    { text: "Analizo la información y decido rápidamente", score: { democratico: 0, transformacional: 1, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Inspiro al equipo hacia una visión compartida", score: { democratico: 1, transformacional: 3, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Delego la decisión a quienes tienen más experiencia", score: { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 3 } }
+                ]
+            },
+            {
+                text: "¿Cómo motivas a tu equipo durante proyectos desafiantes?",
+                options: [
+                    { text: "Escucho sus preocupaciones y ajustamos juntos el plan", score: { democratico: 3, transformacional: 1, autoritario: 0, laissez_faire: 1 } },
+                    { text: "Establezco metas claras y superviso el progreso", score: { democratico: 0, transformacional: 1, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Los inspiro con una visión del impacto positivo", score: { democratico: 1, transformacional: 3, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Confío en que encuentren su propia motivación", score: { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 3 } }
+                ]
+            },
+            {
+                text: "¿Cuál es tu enfoque ante un conflicto en el equipo?",
+                options: [
+                    { text: "Facilito una reunión para que todos expresen su punto de vista", score: { democratico: 3, transformacional: 1, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Tomo una decisión firme sobre cómo proceder", score: { democratico: 0, transformacional: 0, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Ayudo al equipo a ver el conflicto como oportunidad de crecimiento", score: { democratico: 1, transformacional: 3, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Permito que resuelvan el conflicto por sí mismos", score: { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 3 } }
+                ]
+            },
+            {
+                text: "¿Cómo manejas los cambios organizacionales?",
+                options: [
+                    { text: "Involucro al equipo en la planificación del cambio", score: { democratico: 3, transformacional: 2, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Comunico claramente lo que debe hacerse y superviso", score: { democratico: 0, transformacional: 1, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Creo una visión inspiradora del futuro después del cambio", score: { democratico: 1, transformacional: 3, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Proporciono recursos y dejo que se adapten naturalmente", score: { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 3 } }
+                ]
+            },
+            {
+                text: "¿Cuál es tu estilo de comunicación preferido?",
+                options: [
+                    { text: "Conversaciones abiertas y bidireccionales", score: { democratico: 3, transformacional: 2, autoritario: 0, laissez_faire: 1 } },
+                    { text: "Instrucciones claras y directas", score: { democratico: 0, transformacional: 0, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Narrativas inspiradoras y emocionales", score: { democratico: 1, transformacional: 3, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Comunicación mínima, solo cuando es necesario", score: { democratico: 0, transformacional: 0, autoritario: 1, laissez_faire: 3 } }
+                ]
+            },
+            {
+                text: "¿Cómo desarrollas el talento en tu equipo?",
+                options: [
+                    { text: "Creo oportunidades de aprendizaje colaborativo", score: { democratico: 3, transformacional: 1, autoritario: 0, laissez_faire: 1 } },
+                    { text: "Asigno tareas específicas para desarrollar habilidades", score: { democratico: 0, transformacional: 1, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Actúo como mentor y coach transformacional", score: { democratico: 1, transformacional: 3, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Permito que exploren y aprendan independientemente", score: { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 3 } }
+                ]
+            },
+            {
+                text: "¿Cuál es tu respuesta ante el fracaso del equipo?",
+                options: [
+                    { text: "Analizamos juntos qué pasó y cómo mejorar", score: { democratico: 3, transformacional: 2, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Identifico los errores y corrijo el rumbo inmediatamente", score: { democratico: 0, transformacional: 0, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Lo veo como una oportunidad de aprendizaje y crecimiento", score: { democratico: 1, transformacional: 3, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Confío en que aprenderán de la experiencia", score: { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 3 } }
+                ]
+            },
+            {
+                text: "¿Cómo estableces la dirección del equipo?",
+                options: [
+                    { text: "Facilitamos sesiones de planificación estratégica grupal", score: { democratico: 3, transformacional: 1, autoritario: 0, laissez_faire: 0 } },
+                    { text: "Defino objetivos claros y métricas de rendimiento", score: { democratico: 0, transformacional: 1, autoritario: 3, laissez_faire: 0 } },
+                    { text: "Articulo una visión inspiradora del futuro", score: { democratico: 1, transformacional: 3, autoritario: 1, laissez_faire: 0 } },
+                    { text: "Proporciono autonomía para que definan su propio camino", score: { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 3 } }
+                ]
+            }
+        ];
+
+        const leadershipStyles = {
+            democratico: {
+                title: "Líder Democrático",
+                icon: "👥",
+                color: "from-emerald-400 to-teal-600",
+                description: "Tu estilo se basa en la colaboración y la toma de decisiones participativa. Valoras las opiniones del equipo y fomentas un ambiente inclusivo.",
+                strengths: ["Colaborativo", "Inclusivo", "Facilitador", "Empático"],
+                growth: "Para potenciar tu liderazgo, practica la toma de decisiones rápidas en situaciones críticas y desarrolla habilidades para mantener el momentum cuando hay muchas opiniones divergentes."
+            },
+            transformacional: {
+                title: "Líder Transformacional",
+                icon: "🚀",
+                color: "from-purple-400 to-indigo-600",
+                description: "Inspiras y motivas a otros hacia una visión compartida. Tu liderazgo se centra en el desarrollo personal y la innovación constante.",
+                strengths: ["Visionario", "Inspirador", "Innovador", "Mentor"],
+                growth: "Fortalece tu capacidad para manejar los detalles operativos y asegúrate de equilibrar la inspiración con la ejecución práctica de los proyectos."
+            },
+            autoritario: {
+                title: "Líder Autoritario",
+                icon: "⚡",
+                color: "from-red-400 to-pink-600",
+                description: "Tu fortaleza está en la toma de decisiones rápidas y la dirección clara. Eres efectivo en situaciones que requieren liderazgo firme y decisivo.",
+                strengths: ["Decisivo", "Eficiente", "Orientado a resultados", "Claro"],
+                growth: "Desarrolla más habilidades de escucha activa y considera incorporar más input del equipo en las decisiones no críticas para aumentar el compromiso."
+            },
+            laissez_faire: {
+                title: "Líder Laissez-Faire",
+                icon: "🌱",
+                color: "from-green-400 to-emerald-600",
+                description: "Tu estilo se caracteriza por dar autonomía y confianza al equipo. Crees en el potencial de las personas y les das espacio para crecer.",
+                strengths: ["Confiado", "Flexible", "Empoderador", "Paciente"],
+                growth: "Asegúrate de proporcionar suficiente dirección y feedback. Considera ser más proactivo en situaciones que requieren coordinación o cuando el equipo necesita más guía."
+            }
+        };
+
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            generateProgressBar();
+            showQuestion();
+        }
+
+        function generateProgressBar() {
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.innerHTML = '';
+            
+            for (let i = 0; i < questions.length; i++) {
+                const bar = document.createElement('div');
+                bar.className = `h-2 rounded-full transition-all duration-500 ${
+                    i < currentQuestion
+                        ? 'w-12 bg-gradient-to-r from-pink-400 to-violet-400'
+                        : i === currentQuestion
+                        ? 'w-16 bg-white/50'
+                        : 'w-8 bg-white/20'
+                }`;
+                progressBar.appendChild(bar);
+            }
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.text;
+            document.getElementById('progress-text').textContent = `${currentQuestion + 1} de ${questions.length}`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left p-6 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 text-white transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:scale-[1.02] hover:shadow-lg';
+                button.innerHTML = `<span class="text-lg leading-relaxed">${option.text}</span>`;
+                button.onclick = () => handleAnswer(option);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(option) {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            answers.push(option);
+            
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    generateProgressBar();
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+                isAnimating = false;
+            }, 300);
+        }
+
+        function calculateResult() {
+            const scores = { democratico: 0, transformacional: 0, autoritario: 0, laissez_faire: 0 };
+            
+            answers.forEach(answer => {
+                Object.keys(scores).forEach(style => {
+                    scores[style] += answer.score[style];
+                });
+            });
+
+            const maxScore = Math.max(...Object.values(scores));
+            return Object.keys(scores).find(key => scores[key] === maxScore);
+        }
+
+        function showResult() {
+            const result = calculateResult();
+            const style = leadershipStyles[result];
+            
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('result-icon').innerHTML = `<div class="text-6xl">${style.icon}</div>`;
+            document.getElementById('result-icon').className = `inline-flex p-6 rounded-full bg-gradient-to-br ${style.color} text-white mb-6 shadow-2xl`;
+            document.getElementById('result-title').textContent = style.title;
+            document.getElementById('result-description').textContent = style.description;
+            
+            const strengthsContainer = document.getElementById('strengths-container');
+            strengthsContainer.innerHTML = '';
+            
+            style.strengths.forEach(strength => {
+                const div = document.createElement('div');
+                div.className = 'glassmorphism rounded-xl p-4 text-white/90 text-center';
+                div.textContent = strength;
+                strengthsContainer.appendChild(div);
+            });
+            
+            document.getElementById('growth-advice').textContent = style.growth;
+        }
+
+        function restart() {
+            isAnimating = true;
+            setTimeout(() => {
+                currentQuestion = 0;
+                answers = [];
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('welcome-screen').classList.remove('hidden');
+                isAnimating = false;
+            }, 300);
+        }
+    </script>
+</body>
+</html>
